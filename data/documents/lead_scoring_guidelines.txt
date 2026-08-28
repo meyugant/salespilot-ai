@@ -1,0 +1,32 @@
+SalesPilot AI - Lead Scoring Guidelines (Demo Document)
+
+This document explains how AI-assisted lead scores should be interpreted by
+the sales team. The score itself is generated automatically, but the
+guidance below explains what to do once you have it.
+
+Score Ranges
+A score of 8 to 10 is HIGH priority. These leads have a clear budget,
+meaningful quantity, and unambiguous purchase intent. They should be
+contacted within 24 hours of being scored.
+
+A score of 5 to 7.9 is MEDIUM priority. These leads are worth pursuing but
+may be missing some information (such as budget or timeline). Contact them
+within 2 to 3 business days, and use the first conversation to fill in the
+missing details.
+
+A score below 5 is LOW priority. These leads are often exploratory, vague,
+or missing critical information. Do not deprioritize them completely -
+follow up within a week to clarify their needs, since some LOW leads become
+MEDIUM or HIGH once more information is available.
+
+Important Note on Accuracy
+The lead score is an AI-assisted prioritization aid, not a scientifically
+precise measurement. It is meant to help the team decide what to work on
+first, not to make a final go/no-go decision on its own. Always read the
+AI's reasoning summary and listed concerns before acting purely on the
+number.
+
+Response Time for High-Priority Leads
+The recommended response time for any HIGH priority lead is within 24
+hours. Leads that are contacted within this window are significantly more
+likely to convert than leads contacted later.

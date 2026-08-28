@@ -1,0 +1,29 @@
+SalesPilot AI - Supplier Policy (Demo Document)
+
+This document describes how suppliers are evaluated and recommended to
+leads within the platform.
+
+Supplier Selection Criteria
+When recommending a supplier for a lead, prioritize suppliers with a rating
+of 4.0 or higher out of 5. A higher rating generally reflects more reliable
+delivery and product quality based on historical performance.
+
+Minimum Order Quantity (MOQ)
+Always check that a supplier's minimum order quantity is at or below the
+lead's requested quantity. Recommending a supplier whose MOQ is higher than
+what the lead needs will only create friction during negotiation.
+
+Delivery Time Expectations
+Suppliers with an average delivery time of 7 days or less should be
+preferred for leads marked HIGH priority, since these leads are typically
+looking to move quickly. For MEDIUM or LOW priority leads, delivery time is
+a secondary factor compared to price and rating.
+
+Bulk Discounts
+Suppliers offering a bulk discount should be mentioned to the lead when the
+requested quantity is large enough to qualify, since this is often a
+deciding factor in closing bulk procurement deals.
+
+Supplier Communication
+All supplier data in this platform is demo data for portfolio purposes and
+does not represent real business relationships.

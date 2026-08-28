@@ -1,0 +1,61 @@
+# Full stack: postgres + backend (FastAPI) + frontend (React, served by
+# nginx). Run everything with:  docker compose up --build
+#
+# Note on database URLs: inside Docker, containers reach each other by
+# service name, not localhost. So the backend's DATABASE_URL here uses
+# "postgres" (the service name below) and the container's internal port
+# 5432 - different from backend/.env's "localhost:5433", which is set
+# up for running the backend directly on your machine (see README).
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: salespilot_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-salespilot}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-salespilot_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-salespilot}
+    ports:
+      # Host port 5433 to avoid clashing with a native Postgres install on 5432.
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-salespilot}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build: ./backend
+    container_name: salespilot_backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-salespilot}:${POSTGRES_PASSWORD:-salespilot_dev_password}@postgres:5432/${POSTGRES_DB:-salespilot}
+      NVIDIA_API_KEY: ${NVIDIA_API_KEY}
+      LLM_BASE_URL: ${LLM_BASE_URL:-https://integrate.api.nvidia.com/v1}
+      LLM_MODEL: ${LLM_MODEL:-nvidia/nemotron-3-super-120b-a12b}
+      ENVIRONMENT: production
+      CORS_ORIGINS: http://localhost:5173,http://localhost:80,http://localhost
+    ports:
+      - "8000:8000"
+    volumes:
+      # Mount the guideline documents so the RAG system (Phase 11) can
+      # read them - they live outside backend/ at the repo root.
+      - ./data:/data
+
+  frontend:
+    build: ./frontend
+    container_name: salespilot_frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "5173:80"
+
+volumes:
+  postgres_data:

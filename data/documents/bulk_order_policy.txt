@@ -1,0 +1,28 @@
+SalesPilot AI - Bulk Order Policy (Demo Document)
+
+This document covers how bulk orders (large quantity requests) should be
+handled differently from smaller, one-off orders.
+
+What Counts as a Bulk Order
+An order is generally considered bulk when the requested quantity is 200
+units or more, or when the total deal value exceeds INR 500,000. Bulk
+orders usually justify negotiating a better price or discount with the
+supplier on the buyer's behalf.
+
+Handling Bulk Requests
+For bulk requests, always confirm the delivery timeline explicitly with the
+lead before finalizing supplier selection - large orders often take longer
+to fulfill, and mismatched expectations here are a common cause of lost
+deals. Also confirm whether the order will be a one-time purchase or a
+recurring order, since recurring bulk orders are usually higher priority
+for the sales team to win.
+
+Multiple Supplier Comparison
+For bulk orders, it is good practice to present the lead with more than one
+supplier option so they can compare pricing and delivery time, rather than
+recommending only a single supplier outright.
+
+Escalation
+If a bulk order's estimated deal value exceeds INR 2,000,000, flag it to a
+senior sales representative before proceeding, since deals of this size may
+require special pricing approval.

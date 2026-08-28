@@ -1,0 +1,26 @@
+SalesPilot AI - General Sales Guidelines (Demo Document)
+
+These guidelines describe how a sales representative should generally engage
+with incoming leads once they have been reviewed in the system.
+
+Initial Contact
+When a new lead arrives, review the AI-generated lead score and summary before
+reaching out. Do not contact a lead purely based on gut feeling - use the
+extracted requirements and recommended action as your starting point.
+
+Tone and Approach
+Keep the first message short and specific. Reference the exact product or
+quantity the lead mentioned rather than sending a generic introduction. Leads
+that receive a specific, relevant first message convert at a noticeably
+higher rate than leads that receive a generic one.
+
+Follow-Up Cadence
+If a lead does not respond to the first message, follow up once after two
+business days. If there is still no response, follow up a final time after
+one week. After that, mark the lead as LOST unless there is a clear reason
+to keep pursuing it.
+
+Documentation
+Always record what was discussed with the lead, including any changes to
+budget, quantity, or timeline, so the next person working the account has
+full context.

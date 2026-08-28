@@ -1,0 +1,32 @@
+SalesPilot AI - Customer Handling Guidelines (Demo Document)
+
+This document describes general expectations for how the sales team should
+communicate with leads and customers throughout the sales process.
+
+Setting Expectations
+Never promise a delivery date or price that has not been confirmed with the
+actual supplier. If a lead asks for a firm date before a supplier has
+confirmed one, tell them a confirmed timeline will follow shortly rather
+than guessing.
+
+Handling Objections
+If a lead pushes back on price, check whether the supplier offers a bulk
+discount for the requested quantity before offering any additional
+discount yourself. Many objections can be resolved simply by pointing out
+a discount the lead was not aware of.
+
+Handling Silence
+If a lead goes silent mid-conversation, it is usually more effective to
+send one more specific, low-pressure follow-up (for example, asking about a
+specific detail from their original requirement) rather than a generic
+"just checking in" message.
+
+Closing
+Once a lead confirms they want to proceed, move their status to WON in the
+system and record the final agreed quantity, price, and supplier so the
+deal is fully documented.
+
+Escalation
+If a customer expresses serious dissatisfaction or requests a refund-type
+outcome, escalate to a senior sales representative rather than trying to
+resolve it alone.
