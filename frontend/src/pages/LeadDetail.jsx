@@ -34,12 +34,6 @@ export default function LeadDetail() {
   const { data: lead, loading, error, reload } = useFetch(() => leadsApi.get(id), [id]);
   const [analyzing, setAnalyzing] = useState(false);
   const [analyzeError, setAnalyzeError] = useState(null);
-
-  // Supplier recommendation: figures out the product category from the
-  // requirement text, then searches real suppliers in that category and
-  // location, then asks the AI to explain the pick using only that real
-  // data (see backend/app/ai/supplier_recommendation.py). Triggered by a
-  // button rather than automatically, since it makes an LLM call.
   const [recommendation, setRecommendation] = useState(null);
   const [recommending, setRecommending] = useState(false);
   const [recommendError, setRecommendError] = useState(null);
@@ -57,9 +51,6 @@ export default function LeadDetail() {
     }
   }
 
-  // Analysis details (summary, requirements, recommended action, factors)
-  // live in their own table/endpoint (see backend/app/models/lead_analysis.py) -
-  // fetched separately from the lead itself, only once the lead has a score.
   const [analysis, setAnalysis] = useState(null);
   const [analysisLoading, setAnalysisLoading] = useState(false);
 

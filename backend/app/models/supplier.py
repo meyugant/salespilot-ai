@@ -1,9 +1,3 @@
-"""
-Supplier model. All supplier data in this project is fictional demo data
-(see app/services/seed.py) used to make supplier search and recommendation
-features work against a real database instead of hardcoded lists.
-"""
-
 from sqlalchemy import Float, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 

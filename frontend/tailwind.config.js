@@ -1,12 +1,8 @@
-/** @type {import('tailwindcss').Config} */
 export default {
   content: ["./index.html", "./src/**/*.{js,jsx}"],
   theme: {
     extend: {
       colors: {
-        // A single accent color keeps the UI restrained per the design
-        // brief (no gradients/glassmorphism) - just one blue used
-        // consistently for primary actions, links, and highlights.
         brand: {
           50: "#eff6ff",
           100: "#dbeafe",

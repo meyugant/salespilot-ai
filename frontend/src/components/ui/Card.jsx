@@ -1,5 +1,3 @@
-// Plain rounded-border container. Reused everywhere (KPI cards, tables,
-// detail panels) so spacing/borders/shadow stay consistent across the app.
 export default function Card({ children, className = "", padded = true }) {
   return (
     <div

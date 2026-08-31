@@ -22,9 +22,6 @@ export default function LeadsTable({ leads, columns = COLUMNS_FULL, emptyMessage
   const show = (col) => columns.includes(col);
 
   return (
-    // No negative margins here - the table is self-contained (cells carry
-    // their own px-5 padding). Parent Cards should NOT add horizontal
-    // padding around this component, or content will be double-inset.
     <div className="overflow-x-auto">
       <table className="w-full text-sm">
         <thead>

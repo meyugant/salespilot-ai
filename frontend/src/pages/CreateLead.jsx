@@ -58,8 +58,6 @@ export default function CreateLead() {
         quantity: form.quantity ? Number(form.quantity) : null,
         additional_info: form.additional_info || null,
       });
-      // Analyze immediately so the user lands on a page with AI results
-      // ready (or a clear "analysis failed" message if the LLM call fails).
       try {
         await leadsApi.analyze(lead.id);
       } catch {

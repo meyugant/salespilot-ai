@@ -1,39 +1,4 @@
-"""
-Supplier recommendation.
 
-WHAT THIS FEATURE DOES: given a lead, recommend real suppliers from
-our database that can fulfil it, and explain why - instead of the
-LeadDetail page's earlier "just show suppliers in the same city"
-matching (Phase 4) or the LangGraph workflow's still-fairly-basic
-location-only search (Phase 9).
-
-THE PROBLEM THIS SOLVES: Lead.industry is a business SECTOR (e.g.
-"Construction", "Retail" - what business the buyer is in). Supplier.industry
-is a product CATEGORY (e.g. "Office Furniture", "Printers" - what the
-supplier sells). Those are two different things and almost never match
-as plain text. So to find suppliers that actually make sense for a
-lead, we first need to figure out WHAT PRODUCT the lead is asking for,
-not what business sector they're in.
-
-THE THREE STEPS (this is the actual "recommendation" pipeline):
-
-1. CATEGORY EXTRACTION (small LLM call) - read the lead's free-text
-   requirement ("Need 500 office chairs for a new office") and pick
-   the matching product category ("Office Furniture") from our fixed
-   list. This is the one thing an LLM is good at that plain code isn't -
-   understanding loosely-worded English and matching it to a category.
-
-2. DATABASE SEARCH (plain Python, no AI) - once we know the category,
-   search_suppliers()/search_products() (Phase 7 tools) run a normal
-   SQL query for real suppliers in that category and location. No
-   guessing, no hallucinated supplier names - just a WHERE clause.
-
-3. EXPLANATION (LLM call, but grounded in real data) - hand the LLM the
-   REAL supplier rows we just found and ask it to explain, in plain
-   English, why they're a good fit (rating, MOQ, delivery time). The
-   LLM is not allowed to invent suppliers here - it only gets to talk
-   about the ones the database search actually returned.
-"""
 
 from langchain_openai import ChatOpenAI
 from sqlalchemy.orm import Session
@@ -50,10 +15,6 @@ class RecommendationError(Exception):
     """Raised when the recommendation pipeline can't complete (LLM call
     failed, or category extraction returned an invalid value)."""
 
-
-# Step 1's model: small max_tokens is fine here because the answer is
-# just one word from a fixed list, not a paragraph - much less
-# "thinking" room needed than the full lead analysis in analysis.py.
 _category_llm = ChatOpenAI(
     model=settings.llm_model,
     api_key=settings.nvidia_api_key,
@@ -86,20 +47,12 @@ def recommend_suppliers(lead: Lead, db: Session) -> dict:
             "(get a free key from https://build.nvidia.com)."
         )
 
-    # Step 1: figure out what product category this lead is actually about.
     category = detect_product_category(lead.requirement)
 
-    # Step 2: plain database search - no AI, just a normal query. If we
-    # couldn't detect a category, fall back to searching by location only
-    # (same behaviour the LeadDetail page already used before this phase).
     search_category = None if category == "Unknown" else category
     search_result = search_suppliers(db, industry=search_category, location=lead.location, max_results=3)
     suppliers = search_result["suppliers"]
 
-    # Step 3: explain the (real) results in plain English. If there are
-    # no suppliers to explain, skip the LLM call entirely - there's
-    # nothing real for it to talk about, and we don't want it inventing
-    # a supplier just to have something to say.
     if not suppliers:
         explanation = (
             f"No suppliers were found for category '{category}' in {lead.location}. "

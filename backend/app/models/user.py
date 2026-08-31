@@ -1,11 +1,3 @@
-"""
-User model.
-
-Minimal, per project scope (auth is optional / low priority - see
-Phase 27 of the plan). Just enough to show a "logged in as" user in
-the UI header without building a real auth system.
-"""
-
 from sqlalchemy import Integer, String
 from sqlalchemy.orm import Mapped, mapped_column
 

@@ -1,12 +1,3 @@
-"""
-Lead CRUD API.
-
-Plain FastAPI + SQLAlchemy, no AI in this file (analysis lives in a
-separate router added in Phase 6). This is deliberate: "create/read a
-lead" is a normal CRUD operation and does not need an LLM at all -
-the AI only gets involved once the user clicks "Analyze Lead".
-"""
-
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import func, or_
 from sqlalchemy.orm import Session
@@ -81,14 +72,7 @@ def get_lead(lead_id: int, db: Session = Depends(get_db)) -> Lead:
 def analyze_lead_endpoint(lead_id: int, db: Session = Depends(get_db)) -> dict:
     """
     Runs the AI analysis workflow for one lead (see app/ai/analysis.py)
-    and persists the result. This is the one place in the app where the
-    LLM actually gets called for a lead - everything else (list, filter,
-    search) is plain database querying.
-
-    Re-running this on an already-analyzed lead overwrites its previous
-    analysis (one row per lead in lead_analysis - see the unique
-    constraint on lead_id in the model), matching how a salesperson
-    would want to refresh the AI's take after adding new information.
+    and persists the result.
     """
     lead = db.get(Lead, lead_id)
     if lead is None:
@@ -97,14 +81,10 @@ def analyze_lead_endpoint(lead_id: int, db: Session = Depends(get_db)) -> dict:
     try:
         result = analyze_lead(lead)
     except AnalysisError as exc:
-        # 502 = "we're a valid gateway, but the upstream service (the LLM) failed"
         raise HTTPException(status_code=502, detail=str(exc))
 
     priority = priority_from_score(result.lead_score)
 
-    # Deterministic Python code decides the priority label from the
-    # score (app/services/lead_scoring.py) - the LLM never sets priority
-    # directly, so score and priority can never disagree with each other.
     lead.lead_score = result.lead_score
     lead.priority = priority
     lead.status = LeadStatus.ANALYZED
@@ -137,11 +117,6 @@ def run_lead_workflow_endpoint(lead_id: int, db: Session = Depends(get_db)) -> d
     analyze -> decide if suppliers are worth searching for -> search
     (or skip) -> generate one combined summary.
 
-    This is a separate endpoint from POST /analyze on purpose: /analyze
-    is the plain structured-analysis feature (Phase 6/8), while this
-    endpoint demonstrates the LangGraph multi-step workflow (Phase 9).
-    Both use the same underlying analyze_lead() function, so running
-    this also updates the lead's score/priority like /analyze does.
     """
     lead = db.get(Lead, lead_id)
     if lead is None:
@@ -155,8 +130,6 @@ def run_lead_workflow_endpoint(lead_id: int, db: Session = Depends(get_db)) -> d
     analysis = result["analysis"]
     priority = priority_from_score(analysis.lead_score)
 
-    # Same persistence as /analyze, so the Leads list/detail pages
-    # reflect the latest score regardless of which endpoint was used.
     lead.lead_score = analysis.lead_score
     lead.priority = priority
     lead.status = LeadStatus.ANALYZED
@@ -196,9 +169,6 @@ def recommend_suppliers_endpoint(lead_id: int, db: Session = Depends(get_db)) ->
     detect the lead's product category -> search real suppliers in that
     category/location -> explain the results using only real data.
 
-    This is more accurate than the plain location-based supplier lists
-    shown elsewhere (LeadDetail page, the LangGraph workflow) because it
-    first figures out WHAT the lead actually wants to buy.
     """
     lead = db.get(Lead, lead_id)
     if lead is None:

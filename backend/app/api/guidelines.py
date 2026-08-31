@@ -1,13 +1,3 @@
-"""
-Sales guidelines Q&A API - powered by RAG (see app/ai/rag.py).
-
-This is a separate, small router (not folded into leads.py) because
-it isn't about any specific lead - it's a general "ask a question
-about our sales policy documents" feature, reused later by the AI
-Assistant (Phase 12) for questions like "what should I do with a
-high-priority lead?".
-"""
-
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 

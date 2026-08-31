@@ -1,22 +1,3 @@
-"""
-AI Chat Assistant API.
-
-WHAT MAKES THIS AN "AGENT" AND NOT JUST A CHATBOT? A plain chatbot only
-generates text from what it already knows. This assistant can DECIDE
-to call one of several tools (app/ai/tools.py: query the lead/supplier
-database, do arithmetic, or search our policy documents via RAG)
-before answering, and it chooses which tool (if any) to use based on
-the user's question - we never hardcode which tool runs for which
-question. That decision-making + tool-use loop is what "agent" means
-in this project, and it's implemented by chat_with_tools() in
-app/ai/llm.py (Phase 7).
-
-This endpoint is intentionally a thin wrapper: all the real logic
-(the tool-calling loop, the tools themselves, the RAG search) already
-exists from earlier phases. This file's only job is to expose that as
-one chat endpoint the frontend can call.
-"""
-
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
@@ -42,9 +23,6 @@ _SYSTEM_PROMPT = (
 @router.post("/chat", response_model=AssistantChatResponse)
 def assistant_chat(payload: AssistantChatRequest, db: Session = Depends(get_db)) -> dict:
     def run_tool_fn(name: str, arguments: dict) -> dict:
-        # Small adapter: chat_with_tools() only passes (name, arguments),
-        # but run_tool() also needs the db session - captured here via
-        # closure, the same pattern used in app/ai/graph.py (Phase 9).
         return run_tool(name, arguments, db)
 
     try:

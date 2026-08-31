@@ -1,13 +1,4 @@
-"""
-LeadAnalysis model.
-
-Stores the structured output produced by the AI workflow (added in
-Phase 6). Kept as its own table (not extra columns on Lead) because it
-holds an evolving, more free-form record of *why* the AI produced a
-score - reasoning text, extracted requirement list, recommended action -
-which is conceptually different from the lead's own core fields.
-"""
-
+#Stores the structured output produced by the AI workflow.
 from datetime import datetime
 
 from sqlalchemy import ARRAY, DateTime, Float, ForeignKey, Integer, String, Text, func

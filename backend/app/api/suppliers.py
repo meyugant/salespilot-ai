@@ -1,5 +1,3 @@
-"""Supplier read API. Suppliers are demo/seed data (see app/services/seed.py)."""
-
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import func
 from sqlalchemy.orm import Session

@@ -1,12 +1,6 @@
 """
 Database seeding script.
 
-Plain Python + SQLAlchemy, no AI involved. Populates Postgres with
-realistic fictional demo data so the dashboard looks populated the
-first time you open it, and so later AI features (supplier search,
-lead scoring, analytics) have real rows to query instead of nothing.
-
-Run with:  python -m app.services.seed
 """
 
 import random
@@ -148,8 +142,6 @@ def seed_suppliers(db) -> list[Supplier]:
 
 
 def seed_products(db, suppliers: list[Supplier]) -> None:
-    # Each supplier's "industry" field (repurposed above as a product category
-    # label, e.g. "Office Furniture") tells us which product catalog it sells.
     suppliers_by_category: dict[str, list[Supplier]] = {}
     for supplier in suppliers:
         suppliers_by_category.setdefault(supplier.industry, []).append(supplier)
@@ -172,8 +164,6 @@ def seed_products(db, suppliers: list[Supplier]) -> None:
             )
             count += 1
 
-    # Top up past 50 products by repeating a few catalog items under
-    # different suppliers, common in real B2B marketplaces.
     while count < 55:
         category = random.choice(list(PRODUCTS_BY_CATEGORY.keys()))
         name, price, moq = random.choice(PRODUCTS_BY_CATEGORY[category])
@@ -193,9 +183,6 @@ def seed_products(db, suppliers: list[Supplier]) -> None:
 
 
 def _score_and_priority(budget: float, quantity: int, has_all_info: bool) -> tuple[float | None, LeadPriority | None]:
-    # Only a subset of seeded leads are "already analyzed" so the Leads
-    # page shows a realistic mix of NEW and ANALYZED rows, same as a
-    # real pipeline where not everything has been triaged yet.
     if random.random() > 0.65:
         return None, None
 
@@ -257,8 +244,6 @@ def seed_leads(db, count: int = 55) -> None:
 
 
 def run() -> None:
-    # create_all() is fine for a demo project with no migration history yet.
-    # A real production app would use Alembic migrations instead.
     Base.metadata.create_all(bind=engine)
 
     db = SessionLocal()

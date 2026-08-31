@@ -1,12 +1,3 @@
-"""
-Lead model.
-
-Plain SQLAlchemy (normal code, no AI). A "lead" is one row per incoming
-business enquiry. status/priority are Python enums mapped to Postgres
-enum types, so the database itself rejects invalid values instead of
-relying on application code to catch typos.
-"""
-
 import enum
 from datetime import datetime
 
@@ -60,7 +51,3 @@ class Lead(Base):
     # One lead -> one (latest) AI analysis record. Re-analyzing overwrites it.
     analysis = relationship("LeadAnalysis", back_populates="lead", uselist=False, cascade="all, delete-orphan")
 
-    # Indexes on industry/location/status/priority above: the Leads page
-    # filters by exactly these columns, so Postgres can use an index scan
-    # instead of a full table scan once the leads table grows past a
-    # trivial number of rows.

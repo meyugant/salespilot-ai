@@ -1,13 +1,3 @@
-"""
-Pydantic schemas for leads.
-
-These are the "shape contracts" for the API: FastAPI uses them to
-validate incoming request bodies (reject bad input before it ever
-touches the database) and to serialize outgoing responses to JSON.
-Separate from the SQLAlchemy model (app/models/lead.py) on purpose -
-the DB model describes storage, these describe the wire format.
-"""
-
 from datetime import datetime
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -41,8 +31,6 @@ class LeadOut(BaseModel):
     status: LeadStatus
     created_at: datetime
 
-    # Lets Pydantic build this schema directly from a SQLAlchemy ORM object
-    # (lead.id, lead.company_name, ...) instead of requiring a dict first.
     model_config = ConfigDict(from_attributes=True)
 
 

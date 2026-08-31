@@ -1,13 +1,3 @@
-"""
-Health-check endpoint.
-
-Plain FastAPI, no AI. This route confirms two things:
-1. the API process is up
-2. the API can actually reach PostgreSQL (not just that the process started)
-
-Useful for Docker healthchecks and for quickly sanity-checking the setup.
-"""
-
 from fastapi import APIRouter, Depends
 from sqlalchemy import text
 from sqlalchemy.orm import Session

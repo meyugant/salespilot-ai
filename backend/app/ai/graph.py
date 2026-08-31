@@ -1,47 +1,3 @@
-"""
-LangGraph workflow for lead analysis.
-
-WHAT IS LANGGRAPH? A small library for building a multi-step AI
-workflow as an explicit graph of steps ("nodes") connected by edges,
-instead of one long function with a bunch of if/else logic buried
-inside it. Each node is just a normal Python function. LangGraph's
-job is only to run them in the right order and pass a shared "state"
-dict from one node to the next.
-
-WHY USE IT INSTEAD OF JUST CALLING FUNCTIONS IN ORDER? For a workflow
-this small, plain function calls would honestly work too - and that's
-worth saying plainly. The benefit LangGraph adds is making the steps
-and the branching visible as data (nodes + edges) rather than hidden
-inside nested if-statements, which matters more as a workflow grows
-more steps or more branches. Here we keep it intentionally small (5
-nodes, 1 branch) so the graph is easy to read end-to-end.
-
-THE WORKFLOW (matches the project's architecture diagram):
-
-    START
-      |
-      v
-    analyze_lead_node        <- calls our existing analyze_lead() (Phase 6/8)
-      |
-      v
-    decide_if_supplier_search_needed   <- one simple yes/no branch
-      |                    |
-      | (score >= 5)       | (score < 5, not worth sourcing suppliers yet)
-      v                    v
-    search_suppliers_node   skip_supplier_search_node
-      |                    |
-      +--------+-----------+
-               v
-    generate_summary_node    <- combines everything into one plain-English summary
-               |
-               v
-              END
-
-The "shared state" is just a dict that starts with a lead's data and
-gets more fields added to it as each node runs - each node reads what
-it needs from the state and returns the new fields to add.
-"""
-
 from typing import TypedDict
 
 from langgraph.graph import END, StateGraph
@@ -54,14 +10,8 @@ from app.schemas.analysis import LeadAnalysisLLMOutput
 
 
 class LeadWorkflowState(TypedDict):
-    """
-    The shared state object every node reads from and writes to.
-
-    Starts with just `lead` filled in. Each node below adds more keys
-    as the workflow progresses (analysis, then needs_suppliers, then
-    suppliers, then summary) - by the end, all the fields are filled.
-    """
-
+    
+    #The shared state object every node reads from and writes to.
     lead: Lead
     analysis: LeadAnalysisLLMOutput | None
     needs_suppliers: bool
@@ -70,14 +20,13 @@ class LeadWorkflowState(TypedDict):
     error: str | None
 
 
-# --- Nodes -----------------------------------------------------------------
+# --- Nodes ------
 # Each node is a plain function: takes the current state, returns a
 # dict of the fields it wants to update. LangGraph merges that dict
 # into the shared state before running the next node.
 
 
 def analyze_lead_node(state: LeadWorkflowState) -> dict:
-    """Step 1: run the existing structured analysis (Phase 6/8) on the lead."""
     try:
         analysis = analyze_lead(state["lead"])
         return {"analysis": analysis}
@@ -102,18 +51,9 @@ def decide_if_supplier_search_needed(state: LeadWorkflowState) -> str:
 
 def search_suppliers_node(state: LeadWorkflowState, db: Session) -> dict:
     """
-    Step 3 (only runs if the branch above chose it): find matching
+    (only runs if the branch above chose it): find matching
     suppliers using the same search_suppliers tool from Phase 7.
 
-    Note: we search by location only, not by lead.industry. That's
-    because Lead.industry is a business sector (e.g. "Construction",
-    "Retail" - what business the buyer is in) while Supplier.industry
-    is a product category (e.g. "Office Furniture", "Printers" - what
-    the supplier sells). Those two are different things and rarely
-    match as text, so filtering suppliers by the lead's business
-    sector would almost always return nothing. Matching suppliers to a
-    lead's actual product category (parsed from free-text requirement
-    text) is exactly the kind of smarter matching Phase 10 adds.
     """
     lead = state["lead"]
     result = search_suppliers(db, location=lead.location, max_results=3)
@@ -129,10 +69,7 @@ def skip_supplier_search_node(state: LeadWorkflowState) -> dict:
 def generate_summary_node(state: LeadWorkflowState) -> dict:
     """
     Final step: put together one short plain-English summary combining
-    the analysis and (if we searched) the supplier results. This is
-    plain Python string-building, not another LLM call - we already
-    have the reasoning_summary from the analysis step, no need to ask
-    the model to summarize its own summary again.
+    the analysis and (if we searched) the supplier results. 
     """
     if state.get("error"):
         return {"summary": f"Analysis could not be completed: {state['error']}"}
@@ -157,10 +94,7 @@ def generate_summary_node(state: LeadWorkflowState) -> dict:
 
 def build_lead_workflow_graph(db: Session):
     """
-    Builds and compiles the graph. Takes a db session because
-    search_suppliers_node needs one - passed in via a small wrapper
-    function (LangGraph nodes only receive the state, so anything else
-    a node needs, like a db session, has to be captured in a closure).
+    Builds and compiles the graph.
     """
     graph = StateGraph(LeadWorkflowState)
 
@@ -171,9 +105,6 @@ def build_lead_workflow_graph(db: Session):
 
     graph.set_entry_point("analyze_lead")
 
-    # The one branch: after analyzing, go to search_suppliers OR
-    # skip_supplier_search, based on what decide_if_supplier_search_needed
-    # returns. Both eventually feed into generate_summary.
     graph.add_conditional_edges(
         "analyze_lead",
         decide_if_supplier_search_needed,
